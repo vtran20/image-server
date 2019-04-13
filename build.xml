@@ -1,0 +1,111 @@
+<?xml version="1.0"?>
+
+<project name="fuji-image-server" basedir="." default="build">
+
+	<!-- ==================== Properties ================================= -->
+	<tstamp>
+		<format property="buildstamp" pattern="yyyyMMMdd'-'HHmm" />
+	</tstamp>
+
+	<property file="../build.properties"/>
+	<property file="build.properties"/>
+	<property environment="env"/>
+	<property file="${env.HOME}/build.properties"/>
+
+	<property name="app.name"				value="${ant.project.name}" />
+	<property name="build.dir"        		value="${basedir}/build"/>
+	<property name="dist.dir"				value="${basedir}/dist"/>
+	<property name="docs.dir"				value="${basedir}/javadocs"/>
+	<property name="src.dir"				value="${basedir}/src" />
+	<property name="web.dir"				value="${basedir}/webapp-src" />
+	<property name="lib.dir"        		value="${web.dir}/WEB-INF/lib"/>
+	<property name="build.lib.dir"        	value="${basedir}/build-lib" />
+	<property name="war.file"				value="${dist.dir}/ROOT.war" />
+
+	<property name="compile.debug"       	value="true"/>
+	<property name="compile.deprecation" 	value="true"/>
+	<property name="compile.optimize"    	value="true"/>
+
+	<!-- ==================== Classpath Config ================================= -->
+	<path id="compile.classpath">
+		<fileset dir="${lib.dir}" includes="**/*.jar"/>
+		<fileset dir="${build.lib.dir}" includes="**/*.jar"/>
+	</path>
+
+	<target name="all">
+		<antcall target="clean"  />
+		<antcall target="build" />
+		<antcall target="dist" />
+	</target>
+
+	<!-- ==================== Clean Target ==================================== -->
+	<target name="clean" description="Clean output dirs (build, dist, docs) exept for previous WARs">
+		<delete dir="${build.dir}"/>
+		<delete dir="${dist.dir}"/>
+		<delete dir="${docs.dir}"/>
+	</target>
+
+	<!-- ==================== Build Target ============================= -->
+	<target name="build" description="Compile main source tree java files into class files, generate jar files">
+
+		<!-- Create build directories as needed -->
+		<mkdir dir="${build.dir}"/>
+		<mkdir dir="${build.dir}/WEB-INF/classes"/>
+		<mkdir dir="${dist.dir}"/>
+		<mkdir dir="${docs.dir}"/>
+
+		<!-- Copy static content of this web application -->
+		<copy todir="${build.dir}" >
+			<fileset dir="${web.dir}">
+				<include name="**/*" />
+				<exclude name="META-INF/context*.xml" />
+			</fileset>
+		</copy>
+
+		<!-- Compile -->
+		<javac
+			destdir="${build.dir}/WEB-INF/classes"
+			debug="${compile.debug}"
+			deprecation="${compile.deprecation}"
+			optimize="${compile.optimize}">
+			<src path="${src.dir}"/>
+			<classpath refid="compile.classpath"/>
+		</javac>
+
+		<!-- Copy non-source files from the source dir -->
+		<copy todir="${build.dir}/WEB-INF/classes" preservelastmodified="true">
+			<fileset dir="${src.dir}" excludes="**/*.java"/>
+		</copy>
+
+		<!-- Property info on build -->
+		<propertyfile comment="Build Information"	file="${build.dir}/WEB-INF/classes/build.properties">
+			<entry key="build.date" type="date" value="now" pattern="EEEE MMM dd, yyyy" />
+			<entry key="build.time" type="date" value="now" pattern="kk:mm:ss" />
+			<entry key="build.user.name" value="${user.name}" />
+			<entry key="build.os.name"   value="${os.name}" />
+		</propertyfile>
+
+	</target>
+
+	<!-- ==================== Javadoc Target ============================= -->
+	<target name="javadoc" description="Create Javadoc API documentation">
+		<!-- Generate the docs -->
+		<javadoc sourcepath="${src.dir}" destdir="${docs.dir}" packagenames="*">
+			<classpath refid="compile.classpath"/>
+		</javadoc>
+
+		<!-- Create the docs directories -->
+		<mkdir dir="${dist.dir}/javadocs"/>
+
+		<!-- Copy documentation subdirectories -->
+		<copy todir="${dist.dir}/javadocs">
+			<fileset dir="${docs.dir}"/>
+		</copy>
+	</target>
+
+	<!-- ==================== Dist Targets ================================ -->
+	<target name="dist" depends="clean,build" description="Build the web application archive">
+		<jar jarfile="${war.file}" basedir="${build.dir}" />
+	</target>
+
+</project>

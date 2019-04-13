@@ -1,0 +1,60 @@
+# --------------------------------------------------------
+# Host:                         localhost
+# Server version:               5.1.61-community
+# Server OS:                    Win64
+# HeidiSQL version:             6.0.0.3603
+# Date/time:                    2012-11-24 22:06:51
+# --------------------------------------------------------
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET NAMES utf8 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+
+# Dumping database structure for images
+CREATE DATABASE IF NOT EXISTS `images` /*!40100 DEFAULT CHARACTER SET utf8 */;
+USE `images`;
+
+
+# Dumping structure for table images.folder
+CREATE TABLE IF NOT EXISTS `folder` (
+  `FOLDER_ID` bigint(20) NOT NULL AUTO_INCREMENT,
+  `PARENT_FOLDER_ID` bigint(20) DEFAULT NULL,
+  `NAME` varchar(255) NOT NULL,
+  `UPDATED_DATE` datetime NOT NULL,
+  `CREATED_DATE` datetime NOT NULL,
+  PRIMARY KEY (`FOLDER_ID`),
+  KEY `name_index` (`NAME`),
+  KEY `parent_id_index` (`PARENT_FOLDER_ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+# Data exporting was unselected.
+
+
+# Dumping structure for table images.image
+CREATE TABLE IF NOT EXISTS `image` (
+  `NAME` varchar(255) NOT NULL,
+  `EXTENSION` varchar(3) DEFAULT NULL,
+  `FOLDER_ID` bigint(20) DEFAULT NULL,
+  `UPDATED_DATE` datetime NOT NULL,
+  `CREATED_DATE` datetime NOT NULL,
+  `WIDTH` bigint(20) DEFAULT NULL,
+  `HEIGHT` bigint(20) DEFAULT NULL,
+  `ZOOM_LEVELS` bigint(20) DEFAULT NULL,
+  `ZOOM_WIDTHS` varchar(255) DEFAULT NULL,
+  `ZOOM_HEIGHTS` varchar(255) DEFAULT NULL,
+  `ORIGINAL_FILENAME` varchar(255) NOT NULL,
+  `PROCESSED_FLAG` varchar(1) DEFAULT NULL,
+  `SIZE` bigint(20) NOT NULL DEFAULT '0',
+  `IMAGES_PATH_OVERRIDE` varchar(255) DEFAULT NULL,
+  `SUB_DIRECTORY` varchar(255) DEFAULT NULL,
+  `ORIGINAL_SIZE` bigint(20) NOT NULL DEFAULT '0',
+  KEY `name_index` (`NAME`),
+  KEY `folder_id_index` (`FOLDER_ID`),
+  KEY `original_filename_index` (`ORIGINAL_FILENAME`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+# Data exporting was unselected.
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

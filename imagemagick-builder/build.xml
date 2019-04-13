@@ -1,0 +1,39 @@
+<project name="ImageMagick Builder" basedir=".">
+
+        <property name="make.dir" location="/usr/bin" />
+        <property name="dist.dir" location="dist"/>
+        <property name="logs.dir" location="${basedir}"/>
+
+        <property name="quantum.depth" value="8"/>
+
+        <target name="configure" if="src.dir">
+                <mkdir dir="${dist.dir}" />
+                <exec executable="${src.dir}/configure" dir="${src.dir}" output="${logs.dir}/configure.log">
+                        <arg value="--with-quantum-depth=${quantum.depth}" />
+                        <arg value="--prefix=${dist.dir}" />
+                        <arg value="--with-modules=yes"/>
+                        <arg value="--enable-shared" />
+                        <arg value="--without-dps" />
+                        <arg value="--without-fpx" />
+                        <arg value="CXXFLAGS=-g -O2" />
+                        <arg value="CFLAGS=-g -O2" />
+                		<!-- Turning off OpenMP made a huge difference on RedHat 5.5 x64 -->
+                        <arg value="--disable-openmp" />
+                </exec>
+        </target>
+
+        <target name="install" if="src.dir">
+                <mkdir dir="${dist.dir}" />
+                <exec executable="${make.dir}/make" dir="${src.dir}" output="${logs.dir}/install.log">
+                        <arg value="install" />
+                </exec>
+        </target>
+
+        <target name="clean" if="src.dir">
+                <exec executable="${make.dir}/make" dir="${src.dir}" output="${logs.dir}/clean.log">
+                        <arg value="distclean" />
+                </exec>
+                <delete dir="${dist.dir}" includes="**/*.*" />
+        </target>
+
+</project>

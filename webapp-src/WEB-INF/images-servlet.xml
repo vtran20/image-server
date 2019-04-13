@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:p="http://www.springframework.org/schema/p"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:task="http://www.springframework.org/schema/task"
+       xsi:schemaLocation="
+		http://www.springframework.org/schema/beans
+		http://www.springframework.org/schema/beans/spring-beans-3.0.xsd
+		http://www.springframework.org/schema/context
+		http://www.springframework.org/schema/context/spring-context-3.0.xsd
+		http://www.springframework.org/schema/task
+		http://www.springframework.org/schema/task/spring-task-3.0.xsd">
+
+	<!-- ++++++++++++++++++++++++++++++++++++++++++++++++ -->
+	<!-- General purpose configuration related beans here -->
+	<!-- ++++++++++++++++++++++++++++++++++++++++++++++++ -->
+
+	<!-- Scan classes to make sure spring discovers the auto-wired dependencies properly -->
+	<!-- Turning off the default filters so teams can override the components with their own --> 
+	<!-- IF default filters are NOT turned off, @Controller, @Component, and other annotated -->
+	<!-- classes like that are auto-magically registered as beans and it becomes hard -->
+	<!-- to override those bean definitions  -->
+	<context:component-scan base-package="com.easysoft.imageserver" use-default-filters="false" />
+
+	<!-- Loads servlet context params, system properties, and/or any other properties defined on -->
+	<!-- the command line and exposes them throughout this config file in ${...} notation. -->
+	<bean class="org.springframework.web.context.support.ServletContextPropertyPlaceholderConfigurer" />
+
+	<!-- Exposes the given key/value pairs as java "System" properties -->
+	<bean class="com.easysoft.imageserver.misc.SystemPropertySetter">
+		<property name="properties">
+			<map>
+				<!-- This property is needed by the ehcache XML file -->
+				<entry key="ehcache.disk.store.dir" value="${ehcache-diskstore-path}"/>
+				<entry key="java.net.preferIPv4Stack" value="true" />
+				<!-- This property should ALWAYS be set to 'false' unless testing non-cached performance. -->
+				<entry key="net.sf.ehcache.disabled" value="false"/>
+			</map>
+		</property>
+	</bean>
+
+	<!-- Defines the default background settings for various image formats -->
+	<bean id="backgroundColorSupport" class="com.easysoft.imageserver.misc.BackgroundColorSupport">
+		<property name="backgroundColorDefaults">
+			<map>
+				<entry key="png" value="transparent"/>
+				<entry key="jpg" value="white" />
+				<entry key="default" value="white"/>
+			</map>
+		</property>
+	</bean>
+
+	<!-- Support bean for centralizing external process execution -->
+	<bean id="externalProcessSupport" class="com.easysoft.imageserver.misc.ExternalProcessSupport"/>
+
+	<!-- ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ -->
+	<!-- All image manipulation "operations" and "executors" defined here -->
+	<!-- ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ -->
+
+	<!-- Executor that knows how to call IM's convert executable -->
+	<bean id="imConvertExecutor" class="com.easysoft.imageserver.executors.IMConvertExecutor">
+		<property name="imageMagickPath" value="${image-magick-path}" />
+	</bean>
+
+	<!-- Registered Image Operations -->
+	<bean id="brightness" scope="prototype" class="com.easysoft.imageserver.operations.Brightness">
+		<property name="operationExecutor" ref="imConvertExecutor"/>
+	</bean>
+	<bean id="bw" scope="prototype" class="com.easysoft.imageserver.operations.BlackAndWhite">
+		<property name="operationExecutor" ref="imConvertExecutor"/>
+	</bean>
+	<bean id="colormatrix" scope="prototype" class="com.easysoft.imageserver.operations.ColorMatrix">
+		<property name="operationExecutor" ref="imConvertExecutor"/>
+	</bean>
+	<bean id="contrast" scope="prototype" class="com.easysoft.imageserver.operations.Contrast">
+		<property name="operationExecutor" ref="imConvertExecutor"/>
+	</bean>
+	<bean id="crop" scope="prototype" class="com.easysoft.imageserver.operations.Crop">
+		<property name="operationExecutor" ref="imConvertExecutor"/>
+	</bean>
+	<bean id="hflip" scope="prototype" class="com.easysoft.imageserver.operations.HorizontalFlip">
+		<property name="operationExecutor" ref="imConvertExecutor"/>
+	</bean>
+	<bean id="mask" scope="prototype" class="com.easysoft.imageserver.operations.Mask">
+		<property name="operationExecutor" ref="imConvertExecutor"/>
+	</bean>
+	<bean id="polaroid" scope="prototype" class="com.easysoft.imageserver.operations.Polaroid">
+		<property name="operationExecutor" ref="imConvertExecutor"/>
+	</bean>
+	<bean id="rotate" scope="prototype" class="com.easysoft.imageserver.operations.Rotate">
+		<property name="operationExecutor" ref="imConvertExecutor"/>
+	</bean>
+	<bean id="saturation" scope="prototype" class="com.easysoft.imageserver.operations.Saturation">
+		<property name="operationExecutor" ref="imConvertExecutor"/>
+	</bean>
+	<bean id="scale" scope="prototype" class="com.easysoft.imageserver.operations.Scale">
+		<property name="operationExecutor" ref="imConvertExecutor"/>
+	</bean>
+	<bean id="sepia" scope="prototype" class="com.easysoft.imageserver.operations.Sepia">
+		<property name="operationExecutor" ref="imConvertExecutor"/>
+	</bean>
+	<bean id="sharpen" scope="prototype" class="com.easysoft.imageserver.operations.Sharpen">
+		<property name="operationExecutor" ref="imConvertExecutor"/>
+	</bean>
+	<bean id="stripProfiles" scope="prototype" class="com.easysoft.imageserver.operations.StripProfiles">
+		<property name="operationExecutor" ref="imConvertExecutor"/>
+	</bean>
+	<bean id="vflip" scope="prototype" class="com.easysoft.imageserver.operations.VerticalFlip">
+		<property name="operationExecutor" ref="imConvertExecutor"/>
+	</bean>
+
+
+	<!-- +++++++++++++++++++++++++++++++++++++++++++++++++++++ -->
+	<!-- Configures a cache manager to cache arbitrary objects -->
+	<!-- +++++++++++++++++++++++++++++++++++++++++++++++++++++ -->
+	<bean id="cacheManager" class="org.springframework.cache.ehcache.EhCacheManagerFactoryBean">
+		<property name="configLocation" value="${ehcache-conf-location}"/>
+	</bean>
+	
+
+	<!-- +++++++++++++++++++++++++++++++++++++++++++++++ -->
+	<!-- All services and their associated beans go here -->
+	<!-- +++++++++++++++++++++++++++++++++++++++++++++++ -->
+
+	<!-- Datasource for the image metadata service -->
+	<bean id="dataSource" class="org.springframework.jndi.JndiObjectFactoryBean">
+		<property name="jndiName" value="java:comp/env/jdbc/imagesDB"/>
+		<property name="resourceRef" value="true"/>
+	</bean>
+	<bean id="metadataService" class="com.easysoft.imageserver.service.metadata.DatabaseMetadataService"/>
+
+	<bean id="imagingService" class="com.easysoft.imageserver.service.DefaultImagingService">
+		<property name="tileSize" value="${images-tile-size}" />
+		<property name="tileOverlap" value="${images-tile-overlap}" />
+		<property name="tileQuality" value="${images-tile-quality}" />
+		<property name="imageMagickPath" value="${image-magick-path}" />
+		<property name="defaultOperationExecutor" ref="imConvertExecutor" />
+	</bean>
+
+	<bean id="persistenceService" class="com.easysoft.imageserver.service.FilesystemPersistenceService">
+		<property name="processedImagesPath" value="${images-path}" />
+		<property name="uploadedImagesPath" value="${images-upload-path}" />
+		<property name="originalImagesPath" value="${images-original-path}"/>
+	</bean>
+
+    <!-- Legacy v1.0 resolver -->
+    <!--<bean id="imagePathResolver" class="com.easysoft.imageserver.misc.FlatDirPathResolver"/>-->
+
+    <!-- Directory deflattening resolver -->
+    <!--bean id="imagePathResolver" class="com.easysoft.imageserver.misc.CharDirPathResolver"/-->
+
+    <!-- Directory Site resolver -->
+    <bean id="imagePathResolver" class="com.easysoft.imageserver.misc.SitePathResolver"/>
+
+
+    <bean id="preprocessingService" class="com.easysoft.imageserver.service.DefaultPreprocessingService" init-method="init">
+		<!-- This is a multiplier that determines how much of the processing resources to allocate to optimization.
+		  This factor is multiplied by the number of available cores/processors as reported by
+		  Runtime.availableProcessors() to determine the number of concurrent Optimize operations to allow.
+		  The default value is 0.5, allocating # of cores/2 to optimize routines. -->
+		<property name="optimizerFactor" value="${optimizer-factor}"/>
+		<!--<property name="jobLogAdapterUrl" value="${job-log-adapter-url}"/>-->
+	</bean>
+
+	<!--&lt;!&ndash; Executor that knows how to call proprietary module 'i2run' executable &ndash;&gt;-->
+	<!--<bean id="i2RunExecutor" class="com.easysoft.ext.imageserver.executors.I2RunExecutor">-->
+		<!--<property name="i2RunExecutable" value="${i2run-executable}" />-->
+		<!--<property name="imageMagickPath" value="${image-magick-path}" />-->
+	<!--</bean>-->
+
+	<!--&lt;!&ndash; Registered Image Operations &ndash;&gt;-->
+	<!--<bean id="redeye" scope="prototype" class="com.easysoft.ext.imageserver.operations.RedeyeReduce">-->
+		<!--<property name="operationExecutor" ref="i2RunExecutor"/>-->
+	<!--</bean>-->
+	<!--<bean id="i2" scope="prototype" class="com.easysoft.ext.imageserver.operations.I2Enhance">-->
+		<!--<property name="operationExecutor" ref="i2RunExecutor"/>-->
+	<!--</bean>-->
+	
+
+	<!--
+	<bean id="s3Service" class="org.jets3t.service.impl.rest.httpclient.RestS3Service">
+		<constructor-arg>
+			<bean class="org.jets3t.service.security.AWSCredentials">
+				<constructor-arg index="0" value="xxxxxxxxxxxxxxxxxxxxxxxx" />
+				<constructor-arg index="1" value="xxxxxxxxxxxxxxxxxxxxxxxx" />
+			</bean>
+		</constructor-arg>
+	</bean>
+	<bean id="s3Bucket" class="org.jets3t.service.model.S3Bucket">
+		<constructor-arg value="xxxxxxxxxxxx" />
+	</bean>
+	<bean id="persistenceService" class="com.easysoft.imageserver.service.S3PersistenceService" />
+	-->
+
+	<!-- ++++++++++++++++++++++++++++++++++++++++++ -->
+	<!-- All Web Controllers/Resolvers defined here -->
+	<!-- ++++++++++++++++++++++++++++++++++++++++++ -->
+	
+	<bean id="multipartResolver" class="org.springframework.web.multipart.commons.CommonsMultipartResolver"/>
+	<bean id="supportedImageFormats" class="com.easysoft.imageserver.web.SupportedImageFormats">
+		<property name="formats">
+			<map>
+				<entry key="bmp" value="image/bmp"/>
+				<entry key="cmx" value="image/x-cmx"/>
+				<entry key="cod" value="image/cis-cod"/>
+				<entry key="gif" value="image/gif"/>
+				<entry key="ico" value="image/x-icon"/>
+				<entry key="ief" value="image/ief"/>
+				<entry key="jfif" value="image/pipeg"/>
+				<entry key="jpe" value="image/jpeg"/>
+				<entry key="jpeg" value="image/jpeg"/>
+				<entry key="jpg" value="image/jpeg"/>
+				<entry key="pbm" value="image/x-portable-bitmap"/>
+				<entry key="pgm" value="image/x-portable-graymap"/>
+				<entry key="png" value="image/png"/>
+				<entry key="pnm" value="image/x-portable-anymap"/>
+				<entry key="ppm" value="image/x-portable-pixmap"/>
+				<entry key="ras" value="image/x-cmu-raster"/>
+				<entry key="rgb" value="image/x-rgb"/>
+				<entry key="svg" value="image/svg+xml"/>
+				<entry key="tif" value="image/tiff"/>
+				<entry key="tiff" value="image/tiff"/>
+				<entry key="xbm" value="image/x-xbitmap"/>
+				<entry key="xpm" value="image/x-xpixmap"/>
+				<entry key="xwd" value="image/x-xwindowdump"/>
+				<entry key="mpo" value="image/mpo"/>
+			</map>
+		</property>
+		<property name="defaultImageFormat" value="jpg" />
+		<property name="defaultImageQuality" value="${default-image-quality}" />
+	</bean>
+
+	<!-- The front-end controllers -->
+	<bean class="com.easysoft.imageserver.web.AdminController" init-method="init">
+		<property name="virtualPathDefault" value="${images-virtual-path-default}"/>
+		<property name="imagesServerDomain" value="${images-server-domain}"/>
+	</bean>
+	<bean class="com.easysoft.imageserver.web.GetImagesController"/>
+	<bean class="com.easysoft.imageserver.web.ZoomImagesController"/>
+	<bean class="com.easysoft.imageserver.web.CacheController"/>
+	<bean class="com.easysoft.imageserver.web.MiscController" init-method="init">
+		<property name="virtualPathDefault" value="${images-virtual-path-default}"/>
+		<property name="allowedFlashFromServers">
+			<list>
+				<value>*</value>							
+			</list>
+		</property>
+	</bean>
+
+	<!-- ++++++++++++++++++++++++++++++++++++++++++++++++++++++ -->
+	<!-- Task scheduler and the background tasks we want to run -->	
+	<!-- ++++++++++++++++++++++++++++++++++++++++++++++++++++++ -->
+
+	<task:scheduler id="taskScheduler" pool-size="1" />
+	
+	<task:scheduled-tasks scheduler="taskScheduler">		
+		<task:scheduled  ref="preprocessingService" method="processAllUnprocessed" fixed-delay="10000" />
+	</task:scheduled-tasks>	
+	  
+   <task:scheduled-tasks scheduler="taskScheduler">        
+       <task:scheduled  ref="preprocessingService" method="reprocessAllFlagged" fixed-delay="12000" />
+   </task:scheduled-tasks>
+
+	<bean id="mbeanServer" class="java.lang.management.ManagementFactory" factory-method="getPlatformMBeanServer"/>
+
+	  <bean class="net.sf.ehcache.management.ManagementService" init-method="init">
+	    <constructor-arg ref="cacheManager" />
+	    <constructor-arg ref="mbeanServer" />
+	    <constructor-arg value="true" />
+	    <constructor-arg value="true" />
+	    <constructor-arg value="true" />
+	    <constructor-arg value="true" />
+	  </bean>
+
+</beans>

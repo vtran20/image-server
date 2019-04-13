@@ -1,0 +1,42 @@
+<!--  This is the sample context.xml file. A file named context.xml will automatically be picked   -->
+<!--  up by tomcat (possibly by other app servers too). This way - there is no need to mess around -->
+<!--  with a server.xml file in tomcat. Copy this file and rename the copy as context.xml          -->
+<Context>
+
+	<!-- Required parameters -->
+	<Parameter name="image-magick-path" value="C:/Program Files (x86)/ImageMagick-6.6.0-Q8" override="false"/>
+	<Parameter name="ehcache-diskstore-path" value="D:/tmp/images-cache" override="false"/>
+
+	<Parameter name="images-path" value="D:/tmp/test-images/processed" override="false"/>
+	<Parameter name="images-upload-path" value="D:/tmp/test-images/upload" override="false"/>
+	<Parameter name="images-original-path" value="D:/tmp/test-images/original" override="false"/>
+	<Parameter name="images-server-domain" value="http://mangchiase.com" override="false"/>
+
+	<Parameter name="external-process-max-seconds" value="60" override="false"/>
+	
+	<!--<Parameter name="job-log-adapter-url" override="false" value="http://localhost:8080/vu/job_log_adaptor.jsp?key=vu44film1!&amp;create=true"/>-->
+
+	<!-- Change the settings to reflect the DB you are connecting to - currently setup for SQL Server sample DBs -->
+	<Resource
+			  name="jdbc/imagesDB"
+			  auth="Container"
+			  type="javax.sql.DataSource"
+			  maxActive="20"
+			  maxIdle="5"
+			  minIdle="2"
+			  maxWait="10000"
+			  username="sa"
+			  password="sa!"
+			  driverClassName="net.sourceforge.jtds.jdbc.Driver"
+			  url="jdbc:jtds:sqlserver://localhost:1433/images;sendStringParametersAsUnicode=false"
+			  removeAbandoned="true"
+			  removeAbandonedTimeout="30"
+			  logAbandoned="false"
+			  testOnBorrow="true"
+			  testWhileIdle="true"
+			  validationQuery="SELECT COUNT(*) FROM IMAGE WHERE 1 = 2"
+			  timeBetweenEvictionRunsMillis="300000"
+			  minEvictableIdleTimeMillis="600000"
+			  numTestsPerEvictionRun="100"/>
+
+</Context>
