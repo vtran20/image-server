@@ -1,15 +1,9 @@
 package com.easysoft.imageserver.web;
 
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
-import java.net.URLEncoder;
-import java.security.Key;
-import java.util.*;
-
+import com.easysoft.imageserver.*;
 import com.easysoft.imageserver.service.*;
 import com.easysoft.imageserver.web.json.*;
 import net.sf.json.JsonConfig;
-
 import org.apache.commons.httpclient.HttpClient;
 import org.apache.commons.httpclient.HttpMethod;
 import org.apache.commons.httpclient.methods.GetMethod;
@@ -23,19 +17,16 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
-
-import com.easysoft.imageserver.Dimensions;
-import com.easysoft.imageserver.ImageFilename;
-import com.easysoft.imageserver.ImageFolder;
-import com.easysoft.imageserver.ImageMetadata;
-import com.easysoft.imageserver.ImageMetadataResults;
-import com.easysoft.imageserver.RootFolder;
 import sun.misc.BASE64Decoder;
 import sun.misc.BASE64Encoder;
 
 import javax.crypto.Cipher;
 import javax.crypto.spec.SecretKeySpec;
-import javax.servlet.http.HttpServletRequest;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.net.URLEncoder;
+import java.security.Key;
+import java.util.*;
 
 /**
  * Controller class to receive and validate file uploads to the server and
@@ -105,12 +96,11 @@ public class AdminController {
                                     @RequestParam(value = "overwrite", required = false, defaultValue = "false") boolean overwrite,
                                     @RequestParam(value = "skipOptimization", required = false, defaultValue = "false") boolean skipOptimization,
                                     @RequestParam( value = "imagesPathOverride", required = false) final String imagesPathOverride,
-                                    @RequestParam( value = "resizeWidth", required = false, defaultValue = "2100") final String resizeWidth
+                                    @RequestParam( value = "resizeWidth", required = false, defaultValue = "2200") final String resizeWidth
                                     )
             throws Exception {
 
 
-        Map<String, List> result = new HashMap<String, List>();
         List<Map> list = new ArrayList<Map>();
 
         path = path.replace("\\", "/");
@@ -193,7 +183,7 @@ public class AdminController {
 	                                @RequestParam(value = "overwrite", required = false, defaultValue = "false") boolean overwrite,
 	                                @RequestParam(value = "skipOptimization", required = false, defaultValue = "false") boolean skipOptimization,
                                     @RequestParam( value = "imagesPathOverride", required = false) final String imagesPathOverride,
-                                    @RequestParam( value = "resizeWidth", required = false, defaultValue = "2100") final String resizeWidth)
+                                    @RequestParam( value = "resizeWidth", required = false, defaultValue = "2200") final String resizeWidth)
             throws Exception {
 
 		Map<String, Object> model = new HashMap<String, Object>();
@@ -265,7 +255,7 @@ public class AdminController {
 	                                       @RequestParam(value = "overwrite", required = false) boolean overwrite,
 	                                       @RequestParam(value = "skipOptimization", required = false, defaultValue = "false") boolean skipOptimization,
                                            @RequestParam( value = "imagesPathOverride", required = false) final String fsPathOverride,
-                                           @RequestParam( value = "resizeWidth", required = false, defaultValue = "2100") final String resizeWidth) throws Exception {
+                                           @RequestParam( value = "resizeWidth", required = false, defaultValue = "2200") final String resizeWidth) throws Exception {
 
 		if (!StringUtils.isEmpty(path)) {
 			path = path.replace("\\", "/");
