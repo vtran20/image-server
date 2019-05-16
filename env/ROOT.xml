@@ -1,0 +1,37 @@
+<!--  This is the sample context.xml file. A file named context.xml will automatically be picked   -->
+<!--  up by tomcat (possibly by other app servers too). This way - there is no need to mess around -->
+<!--  with a server.xml file in tomcat. Copy this file and rename the copy as context.xml          -->
+<Context>
+
+    <!-- Required parameters -->
+    <Parameter name="image-magick-path" value="/usr/bin" override="false"/>
+    <Parameter name="ehcache-diskstore-path" value="/usr/local/image-data/cache" override="false"/>
+
+    <Parameter name="images-path" value="/usr/local/image-data/processed" override="false"/>
+    <Parameter name="images-upload-path" value="/usr/local/image-data/upload" override="false"/>
+    <Parameter name="images-original-path" value="/usr/local/image-data/original" override="false"/>
+    <Parameter name="images-server-domain" value="http://images.webphattai.com" override="false"/>
+    <!-- Change the settings to reflect the DB you are connecting to - currently setup for SQL Server sample DBs -->
+    <Resource
+            name="jdbc/imagesDB"
+            auth="Container"
+            type="javax.sql.DataSource"
+            maxActive="200"
+            maxIdle="50"
+            minIdle="20"
+            maxWait="10000"
+            username="cuoi5s"
+            password="TranQuang2007"
+            driverClassName="com.mysql.jdbc.Driver"
+            url="jdbc:mysql://cuoi5s.cxdk077pos3m.us-east-1.rds.amazonaws.com:3306/images?useUnicode=true&amp;characterEncoding=UTF-8"
+            removeAbandoned="true"
+            removeAbandonedTimeout="30"
+            logAbandoned="false"
+            testOnBorrow="true"
+            testWhileIdle="true"
+            validationQuery="SELECT COUNT(*) FROM IMAGE WHERE 1 = 2"
+            timeBetweenEvictionRunsMillis="300000"
+            minEvictableIdleTimeMillis="600000"
+            numTestsPerEvictionRun="100"/>
+
+</Context>
