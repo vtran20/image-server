@@ -16,12 +16,22 @@
 		<url-pattern>/*</url-pattern>
 	</filter-mapping>
 
+	<filter>
+		<filter-name>ProcessImageParameters</filter-name>
+		<filter-class>com.easysoft.imageserver.web.ImageOperationFilter</filter-class>
+	</filter>
+
+	<filter-mapping>
+		<filter-name>ProcessImageParameters</filter-name>
+		<url-pattern>/get/*</url-pattern>
+	</filter-mapping>
+
     <filter>
         <filter-name>CorsFilter</filter-name>
         <filter-class>org.apache.catalina.filters.CorsFilter</filter-class>
         <init-param>
             <param-name>cors.allowed.origins</param-name>
-            <param-value>*</param-value>
+            <param-value>http://localhost, http://images.webphattai.com</param-value>
         </init-param>
         <init-param>
             <param-name>cors.allowed.methods</param-name>
