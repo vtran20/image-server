@@ -1,8 +1,8 @@
-FROM openjdk:8-jdk
+FROM openjdk:8-jre-alpine
 
 # Install wget and ImageMagick
-RUN apt-get update && \
-    apt-get install -y imagemagick
+RUN apk update && \
+    apk add --no-cache wget imagemagick
 
 # Set up Tomcat
 ENV CATALINA_HOME /usr/local/tomcat
@@ -28,7 +28,7 @@ COPY env/ROOT.xml $CATALINA_HOME/conf/Catalina/localhost/
 COPY build-lib/mysql-connector-java-8.0.25.jar $CATALINA_HOME/lib/
 
 # Add domain alias to server.xml
-RUN sed -i 's/<Host name="localhost" appBase="webapps"\\>/<Host name="localhost" appBase="webapps" aliases="images.webphattai.com">/g' $CATALINA_HOME/conf/server.xml
+#RUN sed -i 's/<Host name="localhost" appBase="webapps"\\>/<Host name="localhost" appBase="webapps" aliases="images.webphattai.com">/g' $CATALINA_HOME/conf/server.xml
 
 # Copy image-data folder to /usr/local directory
 COPY image-data/ /usr/local/image-data/
