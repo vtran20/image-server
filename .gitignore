@@ -1,0 +1,59 @@
+# ==========================================
+# IDE / Editor
+# ==========================================
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+
+# ==========================================
+# OS / temp files
+# ==========================================
+.DS_Store
+Thumbs.db
+~$*
+*.swp
+*.swo
+*.tmp
+*.temp
+*.bak
+*.orig
+
+# ==========================================
+# Java / build artifacts
+# ==========================================
+*.class
+*.jar
+*.war
+*.ear
+
+# Ant/Maven/Gradle output folders
+build/
+dist/
+target/
+out/
+
+# Generated docs
+javadocs/
+
+# ==========================================
+# Logs / runtime files
+# ==========================================
+*.log
+logs/
+
+# ==========================================
+# Project runtime data / local environment
+# ==========================================
+# IntelliJ database connection metadata
+dataSources/
+.ideaDataSources/
+
+# Local image runtime/cache storage
+image-data/
+
+# Environment / local config
+.env
+.env.*
+!.env.example
